@@ -776,7 +776,9 @@ async def routine_ocr():
 # hours_to_add_for_utc = int(datetime.now().astimezone().utcoffset().total_seconds()/ 3600)
 # 9/10
 # target_hr_in_utc = utc_hour_goal + hours_to_add_for_utc
-target_restart_hr_local = 0
+
+# 11:57PM EST
+target_restart_hr_local = 23
 
 
 @routines.routine(time=datetime(year=1970, month=1, day=1, hour=target_restart_hr_local, minute=57))
