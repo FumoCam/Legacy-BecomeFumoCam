@@ -529,7 +529,7 @@ async def ocr_for_character(character: str = "", click_option: bool = True) -> b
     CFG.character_select_screen_height_to_click = desired_character_height
 
     ACFG.moveMouseAbsolute(
-        x=CFG.screen_res["center_x"], y=int(desired_character_height)
+        x=CFG.screen_res.center_x, y=int(desired_character_height)
     )
     ACFG.left_click()
     sleep(0.5)
@@ -543,11 +543,11 @@ async def click_character_in_menu(click_random: bool = False):
     log(f"Clicking {character_name}")
 
     button_x, button_y = (
-        round(CFG.screen_res["width"] * 0.5),
+        round(CFG.screen_res.width * 0.5),
         CFG.character_select_screen_height_to_click,
     )
     if click_random:
-        button_y -= int(CFG.screen_res["height"] * CFG.respawn_character_select_offset)
+        button_y -= int(CFG.screen_res.height * CFG.respawn_character_select_offset)
     ACFG.moveMouseAbsolute(x=button_x, y=button_y)
     ACFG.middle_click_software()
     ACFG.left_click()
@@ -643,12 +643,12 @@ async def cv_game_loaded(notify_on_fail=False):
     await check_active(force_fullscreen=False)
     sleep(1)
 
-    monitor = SCREEN_RES["mss_monitor"].copy()
+    monitor = SCREEN_RES.mss_monitor.copy()
 
-    left = int(0.85 * SCREEN_RES["width"])
-    width = int(0.025 * SCREEN_RES["width"])
-    down = int(0.85 * SCREEN_RES["height"])
-    height = int(0.09 * SCREEN_RES["height"])
+    left = int(0.85 * SCREEN_RES.width)
+    width = int(0.025 * SCREEN_RES.width)
+    down = int(0.85 * SCREEN_RES.height)
+    height = int(0.09 * SCREEN_RES.height)
 
     monitor["left"] = left
     monitor["width"] = width
@@ -1050,8 +1050,8 @@ async def block_username(username: str) -> bool:
 
 
     # Click block button
-    target_x = int(SCREEN_RES["width"] * 0.35)
-    target_y = int(SCREEN_RES["height"] * 0.25)
+    target_x = int(SCREEN_RES.width * 0.35)
+    target_y = int(SCREEN_RES.height * 0.25)
     ACFG.moveMouseAbsolute(x=target_x, y=target_y)
     ACFG.left_click()
 
@@ -1059,8 +1059,8 @@ async def block_username(username: str) -> bool:
     await async_sleep(0.5)
 
     # Click Textfield in Block window
-    target_x = int(SCREEN_RES["width"] * 0.5)
-    target_y = int(SCREEN_RES["height"] * 0.32)
+    target_x = int(SCREEN_RES.width * 0.5)
+    target_y = int(SCREEN_RES.height * 0.32)
     ACFG.moveMouseAbsolute(x=target_x, y=target_y)
     ACFG.left_click()
 
@@ -1068,8 +1068,8 @@ async def block_username(username: str) -> bool:
     ACFG.type_message(username)
 
     # Close block window
-    target_x = int(SCREEN_RES["width"] * 0.35)
-    target_y = int(SCREEN_RES["height"] * 0.25)
+    target_x = int(SCREEN_RES.width * 0.35)
+    target_y = int(SCREEN_RES.height * 0.25)
     ACFG.moveMouseAbsolute(x=target_x, y=target_y)
     ACFG.left_click()
 

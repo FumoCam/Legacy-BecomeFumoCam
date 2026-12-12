@@ -13,6 +13,7 @@ from mss.screenshot import ScreenShot
 from pygetwindow import Win32Window, getActiveWindow, getAllWindows
 
 from arduino_integration import ACFG
+from commands import click_backpack_button
 from config import CFG
 
 # Lot of redefined functions from utilities.py, this needs to be crosscompatible with the rust equivalent
@@ -166,7 +167,7 @@ def move_camera(reverse:bool = False):
     shake_cursor()
 
 
-def check_if_still_online() -> bool:
+async def check_if_still_online() -> bool:
     """
     Returns True if likely online.
     Checks to see if Roblox is still active.
@@ -182,7 +183,9 @@ def check_if_still_online() -> bool:
     if not roblox_window_active:
         log_crashcheck("[main] Failed to make roblox window active")
         return False
-
+    backpack_was_open = CFG.backpack_open
+    if backpack_was_open:
+        await click_backpack_button()
     monitor = mss().monitors[-1]
     # Specifically the place where an error message would pop up
     monitor["height"] = 230
@@ -203,6 +206,8 @@ def check_if_still_online() -> bool:
     # Move the camera back
     move_camera(reverse=True)
     hide_mouse()
+    if backpack_was_open:
+        await click_backpack_button()
 
     if CFG.chat_ocr_active:
         CFG.chat_ocr_ready = True
@@ -227,5 +232,9 @@ def check_if_still_online() -> bool:
     return likely_online
 
 if __name__ == "__main__":
-    result = check_if_still_online()
-    print(json.dumps(result)) # For rust to read console output
+    import asyncio
+    async def _main_sync_launcher_thing():
+        result = await check_if_still_online()
+        print(json.dumps(result)) # For rust to read console output
+
+    asyncio.get_event_loop().run_until_complete(_main_sync_launcher_thing())

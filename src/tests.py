@@ -297,31 +297,31 @@ def test_window_area():
         await check_active(force_fullscreen=False)
         sleep(1)
 
-        monitor = SCREEN_RES["mss_monitor"].copy()
+        monitor = SCREEN_RES.mss_monitor.copy()
 
         # SETTINGS
-        # horizontal_offset = int(0.13 * SCREEN_RES["width"])
+        # horizontal_offset = int(0.13 * SCREEN_RES.width)
         # monitor["left"] += horizontal_offset
         # monitor["width"] -= horizontal_offset * 2
-        # vertical_offset = int(0.15 * SCREEN_RES["height"])
+        # vertical_offset = int(0.15 * SCREEN_RES.height)
         # monitor["top"] += vertical_offset
         # monitor["height"] -= vertical_offset * 2
 
         # CHARACTER SELECT
-        # horizontal_offset = int(0.33 * SCREEN_RES["width"])
+        # horizontal_offset = int(0.33 * SCREEN_RES.width)
         # monitor["left"] += horizontal_offset
         # monitor["width"] -= horizontal_offset * 2
-        # top_offset = int(0.31 * SCREEN_RES["height"])
+        # top_offset = int(0.31 * SCREEN_RES.height)
         # monitor["top"] += top_offset
-        # bottom_offset = int(0.14 * SCREEN_RES["height"])
+        # bottom_offset = int(0.14 * SCREEN_RES.height)
         # monitor["height"] -= top_offset + bottom_offset
 
         # BACKPACK
-        left = int(0.85 * SCREEN_RES["width"])
-        width = int(0.025 * SCREEN_RES["width"])
+        left = int(0.85 * SCREEN_RES.width)
+        width = int(0.025 * SCREEN_RES.width)
 
-        down = int(0.85 * SCREEN_RES["height"])
-        height = int(0.09 * SCREEN_RES["height"])
+        down = int(0.85 * SCREEN_RES.height)
+        height = int(0.09 * SCREEN_RES.height)
 
 
         monitor["left"] = left
@@ -330,10 +330,10 @@ def test_window_area():
         monitor["height"] = height
 
         # CHARACTER SELECT WHITESPACE
-        # horizontal_offset = int(SCREEN_RES["center_x"]) - 5
+        # horizontal_offset = int(SCREEN_RES.center_x) - 5
         # monitor["left"] += horizontal_offset
         # monitor["width"] -= horizontal_offset * 2
-        # vertical_offset = int(0.045 * SCREEN_RES["height"])
+        # vertical_offset = int(0.045 * SCREEN_RES.height)
         # monitor["top"] += vertical_offset
         # monitor["height"] = vertical_offset + 2
 
@@ -365,13 +365,13 @@ def test_move_mouse():
     async def do_test():
         await check_active()
         # Block Textfield
-        # target_x = int(SCREEN_RES["width"] * 0.5)
-        # target_y = int(SCREEN_RES["height"] * 0.32)
+        # target_x = int(SCREEN_RES.width * 0.5)
+        # target_y = int(SCREEN_RES.height * 0.32)
         # ACFG.moveMouseAbsolute(x=target_x, y=target_y)
         # ACFG.left_click()
         # Close block window
-        target_x = int(SCREEN_RES["width"] * 0.35)
-        target_y = int(SCREEN_RES["height"] * 0.25)
+        target_x = int(SCREEN_RES.width * 0.062)
+        target_y = int(SCREEN_RES.height * 0.047)
         ACFG.moveMouseAbsolute(x=target_x, y=target_y)
         ACFG.left_click()
         # Main spawn calibration
@@ -429,8 +429,8 @@ def test_nav():
         # ACFG.zoom("i", 50)
         # sleep(0.5)
         # ratio_x, ratio_y = (0.55, 0.64)
-        # x = round(SCREEN_RES["width"] * ratio_x)
-        # y = round(SCREEN_RES["height"] * ratio_y)
+        # x = round(SCREEN_RES.width * ratio_x)
+        # y = round(SCREEN_RES.height * ratio_y)
         # ACFG.moveMouseAbsolute(x=x, y=y)
         # ACFG.left_click()
 
@@ -463,8 +463,8 @@ def test_check_if_should_change_servers():
 
 if __name__ == "__main__":
     pyautogui.FAILSAFE = False
-    # test_move_mouse()
-    test_ai()
+    test_move_mouse()
+    # test_ai()
 
     # If need new player token
     # test_check_if_should_change_servers()

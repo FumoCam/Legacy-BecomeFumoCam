@@ -161,7 +161,7 @@ async def test_chat_mouse_pos(
                 right_of_region_center = target_x > region_x_center
                 right_of_region_is_on_screen = (
                     region.x2 + CFG.mouse_blocked_safety_padding
-                ) < CFG.screen_res["width"]
+                ) < CFG.screen_res.width
 
                 if right_of_region_center and right_of_region_is_on_screen:
                     target_x = region.x2  # Target right of region
@@ -172,7 +172,7 @@ async def test_chat_mouse_pos(
                 below_region_center = target_y > region_y_center
                 region_bottom_is_on_screen = (
                     region.y2 + CFG.mouse_blocked_safety_padding
-                ) < CFG.screen_res["height"]
+                ) < CFG.screen_res.height
 
                 if below_region_center and region_bottom_is_on_screen:
                     target_y = region.y2  # Target bottom of region
@@ -188,12 +188,12 @@ async def test_chat_mouse_pos(
 
 
 async def move_mouse_chat_cmd(x: int, y: int):
-    desired_x = CFG.screen_res["center_x"] + x
-    desired_y = CFG.screen_res["center_y"] + y
+    desired_x = CFG.screen_res.center_x + x
+    desired_y = CFG.screen_res.center_y + y
 
     # Clamp
-    target_x = min(CFG.screen_res["width"] - 1, desired_x)
-    target_y = min(CFG.screen_res["height"] - 1, desired_y)
+    target_x = min(CFG.screen_res.width - 1, desired_x)
+    target_y = min(CFG.screen_res.height - 1, desired_y)
     target_x = max(1, target_x)
     target_y = max(1, target_y)
 
@@ -202,8 +202,8 @@ async def move_mouse_chat_cmd(x: int, y: int):
     )
 
     # Re-clamp
-    target_x = min(CFG.screen_res["width"] - 1, target_x)
-    target_y = min(CFG.screen_res["height"] - 1, target_y)
+    target_x = min(CFG.screen_res.width - 1, target_x)
+    target_y = min(CFG.screen_res.height - 1, target_y)
     target_x = max(1, target_x)
     target_y = max(1, target_y)
 

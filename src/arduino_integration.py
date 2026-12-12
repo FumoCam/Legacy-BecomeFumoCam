@@ -181,7 +181,7 @@ class ArduinoConfig:
         """
         Software-only at this time
         """
-        pydirectinput.moveTo(CFG.screen_res["center_x"], CFG.screen_res["center_y"])
+        pydirectinput.moveTo(CFG.screen_res.center_x, CFG.screen_res.center_y)
         self.mouse_alt_tab()
         pydirectinput.click(button="right")
         pydirectinput.mouseDown(button="right")
@@ -219,8 +219,8 @@ class ArduinoConfig:
             return self.moveMouseAbsolute_software(x, y)
         payload = {
             "type": "resetMouse",
-            "width": CFG.screen_res["width"],
-            "height": CFG.screen_res["height"],
+            "width": CFG.screen_res.width,
+            "height": CFG.screen_res.height,
         }
         self.arduino_interface(payload, 5)  # Arbitrary max time for safety
         sleep(2)
@@ -257,8 +257,8 @@ class ArduinoConfig:
 
         payload = {
             "type": "resetMouse",
-            "width": CFG.screen_res["width"],
-            "height": CFG.screen_res["height"],
+            "width": CFG.screen_res.width,
+            "height": CFG.screen_res.height,
         }
         self.arduino_interface(payload, 4)  # Arbitrary max time for safety
 
@@ -266,15 +266,15 @@ class ArduinoConfig:
             "type": "pitch",
             "up": up,
             "amount": pitch_amount,
-            "width": CFG.screen_res["width"],
-            "height": CFG.screen_res["height"],
+            "width": CFG.screen_res.width,
+            "height": CFG.screen_res.height,
         }
         self.arduino_interface(payload, 4)  # Arbitrary max time for safety
 
         payload = {
             "type": "moveMouse",
-            "x": CFG.screen_res["width"] / 2,
-            "y": CFG.screen_res["height"],
+            "x": CFG.screen_res.width / 2,
+            "y": CFG.screen_res.height,
         }
         self.arduino_interface(payload, 4)  # Arbitrary max time for safety
 
@@ -306,7 +306,7 @@ class ArduinoConfig:
         if CFG.mouse_software_emulation:
             if move_to_bottom_right:
                 self.moveMouseAbsolute_software(
-                    CFG.screen_res["width"] - 1, CFG.screen_res["height"] - 1
+                    CFG.screen_res.width - 1, CFG.screen_res.height - 1
                 )
                 self.middle_click_software()
                 return
@@ -315,15 +315,15 @@ class ArduinoConfig:
             return
         payload = {
             "type": "resetMouse",
-            "width": CFG.screen_res["width"],
-            "height": CFG.screen_res["height"],
+            "width": CFG.screen_res.width,
+            "height": CFG.screen_res.height,
         }
         self.arduino_interface(payload, 4)  # Arbitrary max time for safety
         if move_to_bottom_right:
             payload = {
                 "type": "moveMouse",
-                "x": CFG.screen_res["width"] - 1,
-                "y": CFG.screen_res["height"] - 1,
+                "x": CFG.screen_res.width - 1,
+                "y": CFG.screen_res.height - 1,
             }
             self.arduino_interface(payload, 4)  # Arbitrary max time for safety
 

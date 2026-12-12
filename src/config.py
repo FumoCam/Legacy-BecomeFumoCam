@@ -1,10 +1,11 @@
 import json
 import os
 import sqlite3
+from functools import cached_property
 from math import floor
 from pathlib import Path
 from time import strftime, time
-from typing import Dict, List
+from typing import Dict, Final, List
 
 from dotenv import dotenv_values, load_dotenv
 from mss import mss
@@ -13,6 +14,7 @@ from pyautogui import size as get_monitor_size
 # TODO: This is a mess of config vars, utility functions, and statelike variables. Cleanup needed
 
 load_dotenv(".env", verbose=True)
+
 
 
 def check_dotenv():
@@ -70,19 +72,25 @@ class BlockedMouseRegion:
 # TODO: Make constants nicer
 ZOOM_FIRST_PERSON = 140
 SIT_BUTTON_POSITION = (0.79, 0.89)
-SCREEN_RES = (
-    {  # TODO: Don't use globals, make class-based # 2022-08-19: What did this mean?
-        "width": get_monitor_size()[0],
-        "height": get_monitor_size()[1],
-        "x_multi": get_monitor_size()[0] / 2560,
-        "y_multi": get_monitor_size()[1] / 1440,
-        "center_x_float": get_monitor_size()[0] / 2,
-        "center_y_float": get_monitor_size()[1] / 2,
-        "center_x": int(get_monitor_size()[0] / 2),
-        "center_y": int(get_monitor_size()[1] / 2),
-        "mss_monitor": mss().monitors[-1],
-    }
-)
+
+class _ScreenRes:
+
+    def __init__(self):
+        width, height = get_monitor_size()
+        with mss() as sct:
+            self.mss_monitor: Final[dict[str, int]] = sct.monitors[-1]
+
+        self.width: Final[int] = width
+        self.height: Final[int] = height
+        self.center_x_float: Final[float] = width / 2
+        self.center_y_float: Final[float] = height / 2
+        # TODO: Legacy Behavior. Use round and check that it doesnt break anything.
+        self.center_x: Final[int] = int(self.center_x_float)
+        self.center_y: Final[int] = int(self.center_y_float)
+
+
+SCREEN_RES = _ScreenRes()
+
 BACKPACK_BUTTON_POSITION = (0.87, 0.93)
 BACKPACK_ITEM_POSITIONS = {
     1: {"x": 0.26, "y": 0.35},
@@ -95,14 +103,63 @@ BACKPACK_ITEM_POSITIONS = {
     8: {"x": 0.71, "y": 0.6},
 }
 
+class ScreenPosAbs:
+    def __init__(self, x: int, y: int):
+        self.x: Final[int] = x
+        "Pixels of screen to the right"
+        self.y: Final[int] = y
+        "Pixels of screen to the bottom"
 
-class MainBotConfig:
+class ScreenPosRel:
+    def __init__(self, x: float, y: float):
+        self.x: Final[float] = x
+        "% of screen to the right"
+        self.y: Final[float] = y
+        "% of screen to the bottom"
+
+    @cached_property
+    def x_raw(self) -> int:
+        return round(SCREEN_RES.width * self.x)
+
+    @cached_property
+    def y_raw(self) -> int:
+        return round(SCREEN_RES.height * self.y)
+
+class ScreenRegionAbs(ScreenPosAbs):
+    def __init__(self, x: int, y: int, width:int, height:int):
+        super().__init__(x,y)
+
+        self.width: Final[int] = width
+        "Width pixels of screen to the right"
+        self.height: Final[int] = height
+        "Height pixels of screen to the bottom"
+
+class ScreenRegionRel(ScreenPosRel):
+    def __init__(self, x: float, y: float, width:float, height:float):
+        super().__init__(x,y)
+
+        self.width: Final[float] = width
+        "Width % of screen to the right"
+        self.height: Final[float] = height
+        "Height % of screen to the bottom"
+
+    @cached_property
+    def width_raw(self) -> int:
+        return round(SCREEN_RES.width * self.width)
+
+    @cached_property
+    def height_raw(self) -> int:
+        return round(SCREEN_RES.height * self.height)
+
+
+
+class _MainBotConfig:
     # ===START STATE-LIKE VARIABLES==#
     # These are written to and read throughout operation
     action_queue: List[ActionQueueItem] = []
     action_running = False
     audio_muted = False
-    backpack_open = False
+    backpack_open = True
 
     # False when sending OCR messages and haven't send /clear
     chat_cleared_after_response = True
@@ -143,6 +200,9 @@ class MainBotConfig:
             "Ask around where you can find it! (Abiding by Roblox TOS)",
         ]
 
+
+    chat_button_position = ScreenPosRel(0.062, 0.047)
+    chat_hidden = False
     backpack_button_position = BACKPACK_BUTTON_POSITION
     backpack_item_positions = BACKPACK_ITEM_POSITIONS
     selenium_path = resources_path / "selenium"
@@ -173,11 +233,11 @@ class MainBotConfig:
         pass  # TODO: figure out db-exists exception
 
     chat_block_functions = ["anti_afk"]
-    chat_dimensions = screen_res["mss_monitor"].copy()
-    chat_dimensions["top"] = int(screen_res["height"] * 0.25)
-    chat_dimensions["left"] = int(screen_res["height"] * 0.015)
-    chat_dimensions["width"] = int(screen_res["width"] * 0.342)
-    chat_dimensions["height"] = int(screen_res["height"] * 0.1)
+    chat_dimensions = SCREEN_RES.mss_monitor.copy()
+    chat_dimensions["top"] = int(SCREEN_RES.height * 0.25)
+    chat_dimensions["left"] = int(SCREEN_RES.height * 0.015)
+    chat_dimensions["width"] = int(SCREEN_RES.width * 0.342)
+    chat_dimensions["height"] = int(SCREEN_RES.height * 0.1)
     chat_fuzzy_threshold = (
         0.80  # Minimum similarity ratio to consider a message as already-captured
     )
@@ -195,10 +255,10 @@ class MainBotConfig:
     }
 
     # Character Select
-    character_select_button_position = {"x": screen_res["center_x"], "y": 40}
+    character_select_button_position = {"x": SCREEN_RES.center_x, "y": 40}
     character_select_scroll_position = {
-        "x": screen_res["center_x"],
-        "y": screen_res["center_y"],
+        "x": SCREEN_RES.center_x,
+        "y": SCREEN_RES.center_y,
     }
     character_select_initial = "BenBen"  # Character visible onscreen after cold boot
     character_select_desired = "Momiji"
@@ -306,8 +366,8 @@ class MainBotConfig:
     settings_menu_grief_label = "Anti-Grief"
 
     settings_button_position = {
-        "x": screen_res["center_x"],
-        "y": screen_res["height"] - 40,
+        "x": SCREEN_RES.center_x,
+        "y": SCREEN_RES.height - 40,
     }
     settings_menu_max_find_attempts = 3
     settings_menu_find_threshold = 0.50
@@ -333,41 +393,41 @@ class MainBotConfig:
     vlc_executable_name = "vlc.exe"
 
     # Window area for settings menu
-    window_settings = screen_res["mss_monitor"].copy()
-    window_settings_horizontal_offset = int(0.13 * screen_res["width"])
+    window_settings = SCREEN_RES.mss_monitor.copy()
+    window_settings_horizontal_offset = int(0.13 * SCREEN_RES.width)
     window_settings["left"] += window_settings_horizontal_offset
     window_settings["width"] -= window_settings_horizontal_offset * 2
-    window_settings_vertical_offset = int(0.15 * screen_res["height"])
+    window_settings_vertical_offset = int(0.15 * SCREEN_RES.height)
     window_settings["top"] += window_settings_vertical_offset
     window_settings["height"] -= window_settings_vertical_offset * 2
 
     # Window area for character select
-    window_character = screen_res["mss_monitor"].copy()
-    window_character_horizontal_offset = int(0.33 * screen_res["width"])
+    window_character = SCREEN_RES.mss_monitor.copy()
+    window_character_horizontal_offset = int(0.33 * SCREEN_RES.width)
     window_character["left"] += window_character_horizontal_offset
     window_character["width"] -= window_character_horizontal_offset * 2
-    window_character_top_offset = int(0.31 * screen_res["height"])
+    window_character_top_offset = int(0.31 * SCREEN_RES.height)
     window_character["top"] += window_character_top_offset
-    window_character_bottom_offset = int(0.14 * screen_res["height"])
+    window_character_bottom_offset = int(0.14 * SCREEN_RES.height)
     window_character["height"] -= (
         window_character_top_offset + window_character_bottom_offset
     )
 
     # Window area for backpack
-    window_backpack = screen_res["mss_monitor"].copy()
-    window_backpack_horizontal_offset = int(0.14 * screen_res["width"])
+    window_backpack = SCREEN_RES.mss_monitor.copy()
+    window_backpack_horizontal_offset = int(0.14 * SCREEN_RES.width)
     window_backpack["left"] += window_backpack_horizontal_offset
     window_backpack["width"] -= window_backpack_horizontal_offset * 2
-    window_backpack_vertical_offset = int(0.137 * screen_res["height"])
+    window_backpack_vertical_offset = int(0.137 * SCREEN_RES.height)
     window_backpack["top"] += window_backpack_vertical_offset
     window_backpack["height"] -= window_backpack_vertical_offset * 2
 
     # Window area for white pixels on UI element to indicate fully loaded
-    window_ui_loaded = screen_res["mss_monitor"].copy()
-    window_ui_loaded_horizontal_offset = int(screen_res["center_x"]) - 5
+    window_ui_loaded = SCREEN_RES.mss_monitor.copy()
+    window_ui_loaded_horizontal_offset = int(SCREEN_RES.center_x) - 5
     window_ui_loaded["left"] += window_ui_loaded_horizontal_offset
     window_ui_loaded["width"] -= window_ui_loaded_horizontal_offset * 2
-    window_ui_loaded_vertical_offset = int(0.045 * screen_res["height"])
+    window_ui_loaded_vertical_offset = int(0.045 * SCREEN_RES.height)
     window_ui_loaded["top"] += window_ui_loaded_vertical_offset
     window_ui_loaded["height"] = window_ui_loaded_vertical_offset + 2
 
@@ -396,4 +456,4 @@ class MainBotConfig:
         print("Attempted to process queue too early!")
 
 
-CFG = MainBotConfig()  # Instantiate the config for use between files
+CFG = _MainBotConfig()  # Instantiate the config for use between files

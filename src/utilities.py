@@ -124,7 +124,7 @@ async def take_screenshot() -> str:
 
 async def take_screenshot_binary(monitor: Union[Dict, None] = None) -> ScreenShot:
     if monitor is None:
-        monitor = CFG.screen_res["mss_monitor"].copy()
+        monitor = CFG.screen_res.mss_monitor.copy()
     with mss() as sct:
         screenshot = sct.grab(monitor)
     return screenshot
@@ -132,7 +132,7 @@ async def take_screenshot_binary(monitor: Union[Dict, None] = None) -> ScreenSho
 
 def take_screenshot_binary_blocking(monitor: Union[Dict, None] = None) -> ScreenShot:
     if monitor is None:
-        monitor = CFG.screen_res["mss_monitor"].copy()
+        monitor = CFG.screen_res.mss_monitor.copy()
     with mss() as sct:
         screenshot = sct.grab(monitor)
     return screenshot
@@ -188,11 +188,11 @@ async def check_active(
         if title_active or title_ending_active:
             if (
                 title == "Roblox"
-                and active_window.height != CFG.screen_res["height"]
+                and active_window.height != CFG.screen_res.height
                 and force_fullscreen
             ):
                 print(active_window)
-                while active_window.height != CFG.screen_res["height"]:
+                while active_window.height != CFG.screen_res.height:
                     press_key("f11")
                     print("Maximizing window with F11")
                     await async_sleep(0.3)
@@ -233,10 +233,10 @@ async def check_active(
                 print("Recurse")
             elif (
                 title == "Roblox"
-                and window.height != CFG.screen_res["height"]
+                and window.height != CFG.screen_res.height
                 and force_fullscreen
             ):
-                while window.height != CFG.screen_res["height"]:
+                while window.height != CFG.screen_res.height:
                     press_key("f11")
                     print("Maximizing window with F11")
                 await check_active(title)
